@@ -30,6 +30,8 @@ func main() {
 		runList()
 	case "count":
 		fmt.Printf("%d\n", runCount())
+	case "remove":
+		runRemove(os.Args[2:])
 	default:
 		fmt.Printf("stash: unknown command %q\n", os.Args[1])
 		os.Exit(2)
@@ -81,6 +83,34 @@ func addBookmark(stash []Bookmark, title, url string, tags []string) ([]Bookmark
 	}
 	return append(stash, Bookmark{Title: title, URL: url, Tags: tags, CreatedAt: createTime}), nil
 }
+
+func runRemove(args []string) {
+	if len(args) < 1 {
+		fmt.Println("usage: stash remove <index>")
+		os.Exit(2)
+	}
+	index, err := strconv.Atoi(args[0])
+	if err != nil || index < 1 {
+		fmt.Println("remove: index must be a positive integer")
+		os.Exit(2)
+	}
+	stash, err := load()
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	if index > len(stash) {
+		fmt.Printf("remove: index %d out of range (total %d bookmarks)\n", index, len(stash))
+		os.Exit(1)
+	}
+	stash = append(stash[:index-1], stash[index:]...)
+	if err := save(stash); err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	fmt.Printf("removed bookmark at index %d (%d total)\n", index, len(stash))
+}
+
 
 func runAdd(args []string) {
 	if len(args) < 2 {
