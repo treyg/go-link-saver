@@ -7,12 +7,14 @@ import (
 	"io/fs"
 	"os"
 	"strings"
+	"time"
 )
 
 type Bookmark struct {
 	Title string   `json:"title"`
 	URL   string   `json:"url"`
 	Tags  []string `json:"tags,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 func main() {
@@ -67,6 +69,7 @@ func load() ([]Bookmark, error) {
 
 
 func addBookmark(stash []Bookmark, title, url string, tags []string) ([]Bookmark, error) {
+	createTime := time.Now()
 	if title == "" {
 		return stash, errors.New("add: title must not be empty")
 	}
@@ -76,7 +79,7 @@ func addBookmark(stash []Bookmark, title, url string, tags []string) ([]Bookmark
 	if !isURL(url) {
 		return stash, errors.New("add: url must start with http:// or https://")
 	}
-	return append(stash, Bookmark{Title: title, URL: url, Tags: tags}), nil
+	return append(stash, Bookmark{Title: title, URL: url, Tags: tags, CreatedAt: createTime}), nil
 }
 
 func runAdd(args []string) {
