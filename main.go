@@ -36,7 +36,7 @@ func main() {
 	case "remove":
 		runRemove(os.Args[2:])
 	case "serve":
-		runServe()
+		runServe(os.Args[2:])
 	default:
 		fmt.Printf("stash: unknown command %q\n", os.Args[1])
 		os.Exit(2)
@@ -191,11 +191,16 @@ func handleCount(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(struct{ Count int `json:"count"` }{Count: len(stash)})
 }
 
-func runServe() {
+func runServe(args []string) {
+	port := "8080"
+	if len(args) > 0 {
+		port = args[0]
+	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("/bookmarks", handleBookmarks)
-	mux.HandleFunc("/count", handleCount)
+	mux.HandleFunc("GET /bookmarks", handleBookmarks)
+	mux.HandleFunc("GET /count", handleCount)
 
-	fmt.Println("stash serving on http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", mux))
+
+	fmt.Println("stash serving on http://localhost:" + port)
+	log.Fatal(http.ListenAndServe(":" + port, mux))
 }
