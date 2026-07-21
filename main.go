@@ -178,7 +178,10 @@ func handleBookmarks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(stash)
+
+  	if err := json.NewEncoder(w).Encode(stash); err != nil {
+        log.Printf("handleBookmarks: encode failed: %v", err)
+   }
 }
 
 func handleCount(w http.ResponseWriter, r *http.Request) {
@@ -191,6 +194,11 @@ func handleCount(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(struct{ Count int `json:"count"` }{Count: len(stash)})
 }
 
+func handleHealth(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+	fmt.Fprintln(w, "ok")
+}
+
 func runServe(args []string) {
 	port := "8080"
 	if len(args) > 0 {
@@ -199,6 +207,7 @@ func runServe(args []string) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /bookmarks", handleBookmarks)
 	mux.HandleFunc("GET /count", handleCount)
+	mux.HandleFunc("GET /health", handleHealth)
 
 
 	fmt.Println("stash serving on http://localhost:" + port)
