@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -41,7 +42,7 @@ func main() {
 const storePath = "stash.json"
 
 func save(stash []Bookmark) error {
-	f, err := os.Create(storePath)
+	f, err := os.Create(storePath +".tmp")
 	if err != nil {
 		return fmt.Errorf("save: %w", err)
 	}
@@ -49,7 +50,10 @@ func save(stash []Bookmark) error {
 
 	enc := json.NewEncoder(f)
 	enc.SetIndent("", "  ")
-	return enc.Encode(stash)
+	if err := enc.Encode(stash); err != nil {
+		return fmt.Errorf("save: %w", err)
+	}
+	return os.Rename(storePath+".tmp", storePath)
 }
 
 func load() ([]Bookmark, error) {
@@ -63,9 +67,9 @@ func load() ([]Bookmark, error) {
 	defer f.Close()
 
 	var stash []Bookmark
-	if err := json.NewDecoder(f).Decode(&stash); err != nil {
-		return nil, fmt.Errorf("load: %w", err)
-	}
+	  if err := json.NewDecoder(f).Decode(&stash); err != nil {
+       return nil, fmt.Errorf("load: %s is corrupt: %w", storePath, err)
+   }
 	return stash, nil
 }
 
