@@ -181,9 +181,20 @@ func handleBookmarks(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(stash)
 }
 
+func handleCount(w http.ResponseWriter, r *http.Request) {
+	stash, err := load()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(struct{ Count int `json:"count"` }{Count: len(stash)})
+}
+
 func runServe() {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /bookmarks", handleBookmarks)
+	mux.HandleFunc("/bookmarks", handleBookmarks)
+	mux.HandleFunc("/count", handleCount)
 
 	fmt.Println("stash serving on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))
