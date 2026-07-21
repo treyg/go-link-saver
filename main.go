@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log"
+	"net/http"
 	"os"
 	"strconv"
 	"strings"
@@ -33,6 +35,8 @@ func main() {
 		fmt.Printf("%d\n", runCount())
 	case "remove":
 		runRemove(os.Args[2:])
+	case "serve":
+		runServe()
 	default:
 		fmt.Printf("stash: unknown command %q\n", os.Args[1])
 		os.Exit(2)
@@ -166,3 +170,21 @@ func runCount() int {
       return strings.HasPrefix(url, "http://") || strings.HasPrefix(url, "https://")
 }
 
+
+func handleBookmarks(w http.ResponseWriter, r *http.Request) {
+	stash, err := load()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(stash)
+}
+
+func runServe() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /bookmarks", handleBookmarks)
+
+	fmt.Println("stash serving on http://localhost:8080")
+	log.Fatal(http.ListenAndServe(":8080", mux))
+}
